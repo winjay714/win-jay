@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美容預約系統</title>
+    <style>
+        body { font-family: 'PingFang TC', sans-serif; background-color: #fff5f7; padding: 20px; display: flex; justify-content: center; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { color: #d63384; text-align: center; }
+        label { display: block; margin-top: 15px; color: #666; font-size: 14px; }
+        input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 15px; margin-top: 25px; background-color: #ff85a1; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background-color: #f76c8e; }
+        #loading { display: none; text-align: center; color: #ff85a1; margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🌸 美容預約申請</h2>
+    <form id="bookingForm">
+        <label>您的姓名：</label>
+        <input type="text" name="name" required placeholder="請輸入姓名">
+
+        <label>預約日期：</label>
+        <input type="date" name="date" required>
+
+        <label>預約時間：</label>
+        <select name="time">
+            <option value="10:00">10:00</option>
+            <option value="13:00">13:00</option>
+            <option value="15:00">15:00</option>
+            <option value="17:00">17:00</option>
+        </select>
+
+        <label>服務項目：</label>
+        <select name="service">
+            <option value="基礎清粉刺">基礎清粉刺 ($1200)</option>
+            <option value="保濕修護課程">保濕修護課程 ($1500)</option>
+            <option value="全臉除毛">全臉除毛 ($800)</option>
+        </select>
+
+        <button type="submit" id="submitBtn">送出預約</button>
+        <div id="loading">✨ 正在連線系統，請稍候...</div>
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById('bookingForm');
+    const btn = document.getElementById('submitBtn');
+    const loading = document.getElementById('loading');
+
+    // !!! 請在這裡貼上你最新的 Google 部署網址 (exec 結尾) !!!
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby9R3rYiRkwr3pUvIwm8QLrnTroDxRX_tstO8GTaE92f49nJ31P7uHB3Dvl7b5vgVwO-Q/exec";
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); 
+        
+        btn.style.display = 'none';
+        loading.style.display = 'block';
+
+        const formData = new FormData(form);
+        const params = new URLSearchParams(formData);
+
+        // 使用 fetch 背景傳送資料給 Google Apps Script
+        fetch(WEB_APP_URL + "?" + params.toString(), {
+            method: 'POST'
+        })
+        .then(response => response.text())
+        .then(result => {
+            if (result.includes("Error")) {
+                alert("❌ 預約失敗：" + result.replace("Error: ", ""));
+            } else if (result.includes("Success")) {
+                alert("✨ 預約成功！我們會盡快與您聯繫。");
+                form.reset();
+            } else {
+                alert("系統回傳不明訊息，請檢查後台資料。");
+            }
+            btn.style.display = 'block';
+            loading.style.display = 'none';
+        })
+        .catch(error => {
+            alert("❌ 網路連線錯誤，請確認網路狀態後再試。");
+            btn.style.display = 'block';
+            loading.style.display = 'none';
+        });
+    });
+</script>
+
+</body>
+</html>
